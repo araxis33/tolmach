@@ -68,7 +68,9 @@ export const DEFAULTS = {
   // влезала в 7 с на перевод («молчала»), luna — за 1,4–6 с (4 замера).
   // 24.11.2026 (его «меняй»): GesundAI astra отвечал 16–36 с на ответ из 4 вариантов, Super Seeder luna — 5,6–9,2 с
   // (3 замера), выход $0,25 против $25 за 1M. Super Seeder присылает текст одним куском — укладывается в 7 с/25 с.
-  antseedModel: 'd19ffae0e85b5230422019926b2f37ec0f1f41f3@gpt-6-luna',
+  // 06.12.2026 (его «переводчик на сол2»): перевод на gpt-6.2-sol у Super Seeder — первое слово 1,0–1,3 с,
+  // весь твит 1,6 с (GesundAI 3,1–3,4 с, RedPill и Banter первый запрос 8–9 с). Ответы остаются на luna.
+  antseedModel: 'd19ffae0e85b5230422019926b2f37ec0f1f41f3@gpt-6.2-sol',
   // Ответ по V3 на astra и sol молчит дольше 25 с (прокси не шлёт событий раздумья);
   // luna даёт первое слово за ~8 с, весь ответ за ~12 с (замер 27.10).
   antseedReplyModel: 'd19ffae0e85b5230422019926b2f37ec0f1f41f3@gpt-6-luna',
@@ -1196,6 +1198,8 @@ async function runAntseed({ cfg, model, purpose, system, text, fence, maxTokens,
         err.peerDown = !printed;
         throw err;
       }
+      // Поток закрылся без единого слова (у sol — только раздумья): идём к запасному, как при молчании.
+      if (raw instanceof TranslationError && raw.kind === 'empty' && !printed) raw.peerDown = true;
       throw raw;
     }
   };
