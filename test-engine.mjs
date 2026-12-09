@@ -1,4 +1,5 @@
 // Проверка чистых функций движка — без сети и без ключа.
+import { HUMANIZER_GUIDE } from './humanizer-guide.js';
 import {
   antseedFallbackModel,
   antseedSpareModels,
@@ -287,7 +288,12 @@ check(
 // ——— промпт ответов ————————————————————————————————————————————
 // 26.09 его решение: никакой обёртки. Модель получает промпт слово в слово.
 // 31.10: V4 вместо V3; V3 остаётся в коде для отката.
-check('системный промпт ответов — ровно V4, без добавок', buildReplySystem({ persona: 'кто-то', fence: 'X1', glossLang: 'ru' }), REPLY_PROMPT_V4);
+{
+  const sys = buildReplySystem({ persona: 'кто-то', fence: 'X1', glossLang: 'ru' });
+  check('промпт ответов начинается с V4 слово в слово', sys.startsWith(REPLY_PROMPT_V4), true);
+  check('промпт ответов: короткий коридор длины (потолок 90)', sys.includes('Жёсткий потолок для любого варианта: 90 знаков'), true);
+  check('промпт ответов: хуманайзер 04.12 целиком (22815 знаков, от заголовка до последней строки)', [HUMANIZER_GUIDE.length, HUMANIZER_GUIDE.startsWith('# Humanizer Guide'), HUMANIZER_GUIDE.trimEnd().endsWith('- a genuine aside or self-correction'), sys.includes(HUMANIZER_GUIDE)], [22815, true, true, true]);
+}
 check('V4 вшит целиком, от заголовка до сути V4', REPLY_PROMPT_V4.startsWith('# REPLY PROMPT V4') && REPLY_PROMPT_V4.includes('## 13. СТАНДАРТНЫЙ ФОРМАТ ОТВЕТА') && REPLY_PROMPT_V4.includes('**Суть V4:**'), true);
 check('V3 остался в коде для отката', REPLY_PROMPT_V3.includes('## РОЛЬ') && REPLY_PROMPT_V3.includes('ФИНАЛЬНАЯ ПРОВЕРКА (12 пунктов'), true);
 
@@ -362,7 +368,7 @@ check('старые настройки с одним ключом Anthropic ух
 check('Claude — только если выбран явно', providerOf({ provider: 'claude' }), 'claude');
 check('AntSeed — свой поставщик', providerOf({ provider: 'antseed' }), 'antseed');
 check('AntSeed — ключ не нужен', activeKey({ provider: 'antseed' }), 'antseed');
-check('AntSeed — перевод на 6.2-sol, ответы на luna у Super Seeder (06.12)', [modelFor({ ...DEFAULTS, provider: 'antseed' }, 'translate').endsWith('d19ffae0e85b5230422019926b2f37ec0f1f41f3@gpt-6.2-sol'), modelFor({ ...DEFAULTS, provider: 'antseed' }, 'reply').endsWith('d19ffae0e85b5230422019926b2f37ec0f1f41f3@gpt-6-luna')], [true, true]);
+check('AntSeed — перевод на 6.2-sol, ответы тоже на 6.2-sol (09.12)', [modelFor({ ...DEFAULTS, provider: 'antseed' }, 'translate').endsWith('d19ffae0e85b5230422019926b2f37ec0f1f41f3@gpt-6.2-sol'), modelFor({ ...DEFAULTS, provider: 'antseed' }, 'reply').endsWith('d19ffae0e85b5230422019926b2f37ec0f1f41f3@gpt-6.2-sol')], [true, true]);
 check('AntSeed: приложение закрыто — подсказка', /не открыто/.test(antseedErrorFrom(0, null).message), true);
 check('AntSeed: 402 — кончился баланс', antseedErrorFrom(402, { message: 'Payment required' }).kind, 'auth');
 check('ключ берётся у выбранного провайдера', activeKey({ provider: 'gemini', apiKey: 'sk-ant', geminiKey: 'AIza' }), 'AIza');
