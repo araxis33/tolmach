@@ -291,7 +291,7 @@ check(
 {
   const sys = buildReplySystem({ persona: 'кто-то', fence: 'X1', glossLang: 'ru' });
   check('промпт ответов начинается с V4 слово в слово', sys.startsWith(REPLY_PROMPT_V4), true);
-  check('промпт ответов: длина до 140, тон на стороне автора', sys.includes('Потолок для любого варианта: 160 знаков') && sys.includes('четыре варианта — четыре разных типа'), true);
+  check('промпт ответов: длина до 140, без «я бы», тон на стороне автора', sys.includes('Общий потолок для любого варианта: 160 знаков') && sys.includes('Четыре варианта, четыре разные мысли и четыре разных типа') && sys.includes('ГЛАВНОЕ ПРАВИЛО: БЕЗ «Я БЫ»') && sys.includes('Не ставь под сомнение слова и цифры автора'), true);
   check('промпт ответов: хуманайзер 04.12 целиком (22815 знаков, от заголовка до последней строки)', [HUMANIZER_GUIDE.length, HUMANIZER_GUIDE.startsWith('# Humanizer Guide'), HUMANIZER_GUIDE.trimEnd().endsWith('- a genuine aside or self-correction'), sys.includes(HUMANIZER_GUIDE)], [22815, true, true, true]);
 }
 check('V4 вшит целиком, от заголовка до сути V4', REPLY_PROMPT_V4.startsWith('# REPLY PROMPT V4') && REPLY_PROMPT_V4.includes('## 13. СТАНДАРТНЫЙ ФОРМАТ ОТВЕТА') && REPLY_PROMPT_V4.includes('**Суть V4:**'), true);
