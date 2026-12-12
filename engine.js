@@ -4,6 +4,7 @@
 
 import { REPLY_PROMPT_V4 } from './reply-prompt-v4.js';
 import { HUMANIZER_GUIDE } from './humanizer-guide.js';
+import { REPLY_PROMPT_V5 } from './reply-prompt-v5.js';
 
 export { REPLY_PROMPT_V4 };
 
@@ -1844,7 +1845,14 @@ export const REPLY_SHORTER = `## ГЛАВНОЕ ПРАВИЛО: БЕЗ «Я БЫ
 ## ПЕРЕД ВЫДАЧЕЙ
 После хуманайзера проверь каждый текст целиком. Перепиши, если нашёл «я бы» или аналог, повтор начала, пересказ вместо новой мысли, неясную отсылку, скепсис или превышение лимита. Убери тире как знак препинания и конструкции «не только…, но и», «не X, а Y», «это не просто…». Самопроверку не выводи.`;
 
+// 12.12: его «иногда не по теме или бред». V4 + хуманайзер + REPLY_SHORTER = ~72 тыс. знаков
+// правил, часть спорит друг с другом. Ответы пишутся по компактному V5 (то же ядро V4).
+// Старая сборка оставлена в buildReplySystemV4 для отката.
 export function buildReplySystem() {
+  return REPLY_PROMPT_V5;
+}
+
+export function buildReplySystemV4() {
   return [
     REPLY_PROMPT_V4,
     '## ХУМАНАЙЗЕР — применить к каждому варианту перед выдачей (на любом языке)',

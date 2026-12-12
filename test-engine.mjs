@@ -14,6 +14,7 @@ import {
   parseV3Output,
   composeReplyInput,
   buildReplySystem,
+  buildReplySystemV4,
   REPLY_PROMPT_V3,
   REPLY_PROMPT_V4,
   priceOf,
@@ -289,7 +290,11 @@ check(
 // 26.09 его решение: никакой обёртки. Модель получает промпт слово в слово.
 // 31.10: V4 вместо V3; V3 остаётся в коде для отката.
 {
-  const sys = buildReplySystem({ persona: 'кто-то', fence: 'X1', glossLang: 'ru' });
+  const sys = buildReplySystemV4();
+  const v5 = buildReplySystem();
+  check('12.12: ответы по V5 — компактный, без хуманайзера и V4 внутри', [v5.startsWith('# REPLY PROMPT V5'), v5.length < 12000, v5.includes(HUMANIZER_GUIDE), v5.includes('REPLY PROMPT V4')], [true, true, false, false]);
+  check('12.12: V5 — отвечать только на THE TEXT TO REPLY TO, 4 варианта, без вопросов и «я бы»', [v5.includes('THE TEXT TO REPLY TO'), v5.includes('Четыре варианта = четыре разных мысли'), v5.includes('Вопросов нет'), v5.includes('Запрещены «я бы»')], [true, true, true, true]);
+  check('12.12: формат V5 разбирается карточкой — лучший + 3 варианта, тип отдельно от текста', (() => { const b = parseV3Output('КОНТЕКСТ: x\nЗАЦЕПКА: y\n\nЛУЧШИЙ РЕПЛАЙ\nтекст один\n[Build-on, следствие]\n\nЕЩЁ ВАРИАНТЫ\n1. текст два [Light Wit, шутка]\n2. текст три [Observation, деталь]\n3. текст четыре [Bridge, связь]\n\nСОВЕТ: первый').filter((x) => x.kind === 'variant'); return [b.length, b[0].text, b[1].text, b[1].type]; })(), [4, 'текст один', 'текст два', 'Light Wit, шутка']);
   check('промпт ответов начинается с V4 слово в слово', sys.startsWith(REPLY_PROMPT_V4), true);
   check('промпт ответов: длина до 140, без «я бы», тон на стороне автора', sys.includes('Общий потолок для любого варианта: 160 знаков') && sys.includes('Четыре варианта, четыре разные мысли и четыре разных типа') && sys.includes('ГЛАВНОЕ ПРАВИЛО: БЕЗ «Я БЫ»') && sys.includes('Не ставь под сомнение слова и цифры автора'), true);
   check('промпт ответов: хуманайзер 04.12 целиком (22815 знаков, от заголовка до последней строки)', [HUMANIZER_GUIDE.length, HUMANIZER_GUIDE.startsWith('# Humanizer Guide'), HUMANIZER_GUIDE.trimEnd().endsWith('- a genuine aside or self-correction'), sys.includes(HUMANIZER_GUIDE)], [22815, true, true, true]);
